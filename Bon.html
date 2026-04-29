@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>NEXUM ALPHA - Générateur Officiel</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #eef2f3; margin: 0; padding: 20px; color: #333; }
+        
+        /* Panneau de contrôle */
+        #admin-panel { 
+            max-width: 800px; margin: 0 auto 40px; background: white; padding: 25px; 
+            border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-top: 5px solid #0A3D73;
+        }
+        .section-title { color: #0A3D73; border-bottom: 2px solid #0A3D73; margin-bottom: 20px; padding-bottom: 5px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; }
+        label { display: block; font-weight: bold; font-size: 13px; margin-bottom: 5px; }
+        input, select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        
+        button { 
+            width: 100%; padding: 15px; background: #0A3D73; color: white; border: none; 
+            border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 10px;
+        }
+        button:hover { background: #072a50; }
+
+        /* L'Attestation (Format A4) */
+        #certificat {
+            width: 210mm; min-height: 297mm; padding: 20mm; margin: 0 auto;
+            background: white; box-sizing: border-box; border: 15px double #0A3D73;
+            position: relative; box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        }
+
+        .header { text-align: center; margin-bottom: 30px; }
+        .logos-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .logo-img { max-width: 180px; max-height: 120px; object-fit: contain; } /* Taille x6 respectée */
+        
+        .company-title { font-size: 32px; font-weight: bold; color: #0A3D73; margin: 5px 0; }
+        .company-sub { font-size: 18px; color: #702685; font-weight: bold; }
+        .activities { font-size: 11px; color: #702685; font-style: italic; border-top: 1px solid #eee; padding-top: 5px; }
+
+        .ref-box { text-align: right; font-size: 12px; margin: 20px 0; color: #666; }
+        .main-title { text-align: center; font-size: 45px; color: #702685; text-decoration: underline; margin: 40px 0; letter-spacing: 3px; }
+        
+        .content { font-size: 19px; line-height: 1.8; text-align: justify; margin-top: 40px; }
+        .beneficiary { text-align: center; font-size: 28px; font-weight: bold; margin: 30px 0; color: #000; }
+
+        .footer { margin-top: 60px; display: flex; justify-content: space-between; align-items: flex-end; }
+        .infos-legales { font-size: 12px; line-height: 1.5; color: #0A3D73; border-left: 3px solid #702685; padding-left: 10px; }
+        .signature-area { text-align: center; width: 250px; position: relative; }
+        #sig-img { position: absolute; top: -60px; left: 50%; transform: translateX(-50%); max-width: 150px; display: none; }
+
+        @media print {
+            body { background: white; padding: 0; }
+            #admin-panel { display: none; }
+            #certificat { border: 15px double #0A3D73 !important; box-shadow: none; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="admin-panel">
+        <h2 class="section-title">Administration NEXUM ALPHA</h2>
+        
+        <div class="grid">
+            <div>
+                <label>Logo (Haut Gauche)</label>
+                <input type="file" onchange="previewImg(this, 'out-logo1')">
+            </div>
+            <div>
+                <label>Signature Numérique</label>
+                <input type="file" onchange="previewImg(this, 'sig-img')">
+            </div>
+        </div>
+
+        <div class="grid">
+            <div>
+                <label>Civilité</label>
+                <select id="in-civ">
+                    <option>Monsieur</option>
+                    <option>Madame</option>
+                </select>
+            </div>
+            <div>
+                <label>Nom Complet du Bénéficiaire</label>
+                <input type="text" id="in-nom" placeholder="Ex: Jean DOSSOU" oninput="update()">
+            </div>
+        </div>
+
+        <label>Objet de l'Attestation</label>
+        <input type="text" id="in-obj" placeholder="Ex: Formation en Analyse de Projets" oninput="update()" style="margin-bottom: 15px;">
+
+        <div class="grid">
+            <div>
+                <label>Période</label>
+                <input type="text" id="in-per" placeholder="Ex: du 10 au 15 Mars 2026" oninput="update()">
+            </div>
+            <div>
+                <label>Fait à</label>
+                <input type="text" id="in-ville" value="Cotonou" oninput="update()">
+            </div>
+        </div>
+
+        <button onclick="validerEtImprimer()">ACTIVER & IMPRIMER L'ATTESTATION</button>
+    </div>
+
+    <div id="certificat">
+        <div class="header">
+            <div class="logos-row">
+                <img id="out-logo1" class="logo-img" src="" style="visibility: hidden;">
+                <div style="text-align: right;">
+                    <div id="qrcode"></div>
+                </div>
+            </div>
+            <div class="company-title">NEXUM ALPHA</div>
+            <div class="company-sub">Consulting & Formation</div>
+            <div class="activities">
+                Analyse de projets - Études pluridisciplinaires - Formation Informatique - Agroalimentaire - Marketing - Socio-économie - Production animale - Opérations GSM - SEG
+            </div>
+        </div>
+
+        <div class="ref-box">
+            Fait à <span id="out-ville">Cotonou</span>, le <span id="out-date">...</span><br>
+            Réf : <span id="out-ref">NA/2026/---</span>
+        </div>
+
+        <h1 class="main-title">ATTESTATION</h1>
+
+        <div class="content">
+            Je soussigné, <strong>Joseph Dèwanou BLÔH</strong>, Directeur des Opérations de <strong>NEXUM ALPHA</strong>, certifie que :
+            <div class="beneficiary"><span id="out-civ">Monsieur</span> <span id="out-nom">....................</span></div>
+            a suivi avec succès la session de : <br>
+            <strong><span id="out-obj">........................................</span></strong><br>
+            ayant eu lieu <strong><span id="out-per">....................</span></strong>.
+            <br><br>
+            En foi de quoi, la présente attestation lui est délivrée pour servir et valoir ce que de droit.
+        </div>
+
+        <div class="footer">
+            <div class="infos-legales">
+                <strong>RCCM :</strong> RB/ABY/25 A 34489<br>
+                <strong>IFU :</strong> 0202012056028<br>
+                <strong>Tél :</strong> 01 40 32 55 75<br>
+                <strong>Email :</strong> nexumalpha@gmail.com
+            </div>
+            
+            <div class="signature-area">
+                <img id="sig-img" src="">
+                <p><strong>Pour NEXUM ALPHA,</strong></p>
+                <div style="height: 40px;"></div>
+                <p><strong>Joseph Dèwanou BLÔH</strong><br><small>Directeur des Opérations</small></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mise à jour en temps réel
+        function update() {
+            document.getElementById('out-civ').innerText = document.getElementById('in-civ').value;
+            document.getElementById('out-nom').innerText = document.getElementById('in-nom').value || "....................";
+            document.getElementById('out-obj').innerText = document.getElementById('in-obj').value || "....................";
+            document.getElementById('out-per').innerText = document.getElementById('in-per').value || "....................";
+            document.getElementById('out-ville').innerText = document.getElementById('in-ville').value;
+            
+            const d = new Date();
+            document.getElementById('out-date').innerText = d.toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'});
+        }
+
+        // Prévisualisation des images (Logo / Signature)
+        function previewImg(input, targetId) {
+            if (input.files && input.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function(e) {
+                    var img = document.getElementById(targetId);
+                    img.src = e.target.result;
+                    img.style.visibility = "visible";
+                    img.style.display = "block";
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Sécurité et Impression
+        function validerEtImprimer() {
+            const code = prompt("Veuillez saisir votre code d'autorisation (NEXUM ALPHA) :");
+            
+            if (code === "NEXUM2026") {
+                // Générer Référence Unique
+                const ref = "NA/" + new Date().getFullYear() + "/" + Math.floor(Math.random() * 10000);
+                document.getElementById('out-ref').innerText = ref;
+
+                // Générer QR Code
+                document.getElementById('qrcode').innerHTML = "";
+                new QRCode(document.getElementById("qrcode"), {
+                    text: "Vérification NEXUM ALPHA\nRéf: " + ref + "\nSignataire: Joseph D. BLÔH",
+                    width: 80,
+                    height: 80
+                });
+
+                alert("Autorisation accordée. Lancement de l'impression.");
+                window.print();
+            } else {
+                alert("Code incorrect. Opération annulée.");
+            }
+        }
+
+        // Initialisation
+        update();
+    </script>
+</body>
+</html>
